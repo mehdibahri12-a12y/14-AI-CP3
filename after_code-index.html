@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pricing Card Component</title>
+    <style>
+        /* CSS Reset & Base Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        /* Card Container */
+        .pricing-card {
+            width: 100%;
+            max-width: 350px;
+            background-color: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            padding: 24px;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            margin: 16px;
+        }
+
+        .pricing-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Card Title */
+        .pricing-card__title {
+            font-size: 24px;
+            font-weight: 700;
+            color: #1a1a1a;
+            margin-bottom: 12px;
+            line-height: 1.3;
+        }
+
+        /* Price */
+        .pricing-card__price {
+            font-size: 28px;
+            font-weight: 700;
+            color: #059669;
+            /* Darker green for better contrast */
+            margin-bottom: 20px;
+            line-height: 1.2;
+        }
+
+        .pricing-card__price small {
+            font-size: 16px;
+            font-weight: 400;
+            color: #6b7280;
+        }
+
+        /* Features List */
+        .pricing-card__features {
+            list-style: none;
+            margin-bottom: 24px;
+        }
+
+        .pricing-card__feature {
+            padding: 10px 0;
+            border-bottom: 1px solid #e5e7eb;
+            color: #374151;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .pricing-card__feature:last-child {
+            border-bottom: none;
+        }
+
+        .pricing-card__feature::before {
+            content: "✓";
+            color: #059669;
+            font-weight: 700;
+            margin-right: 8px;
+        }
+
+        /* Button */
+        .pricing-card__button {
+            display: inline-block;
+            width: 100%;
+            background-color: #4f46e5;
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            padding: 14px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.2s ease, transform 0.1s ease;
+            text-align: center;
+            letter-spacing: 0.5px;
+        }
+
+        .pricing-card__button:hover {
+            background-color: #4338ca;
+        }
+
+        .pricing-card__button:focus {
+            outline: 3px solid rgba(79, 70, 229, 0.3);
+            outline-offset: 2px;
+        }
+
+        .pricing-card__button:active {
+            transform: scale(0.98);
+        }
+
+        /* Focus styles for accessibility */
+        .pricing-card:focus-within {
+            outline: 2px solid #4f46e5;
+            outline-offset: 2px;
+        }
+
+        /* Responsive Grid */
+        .cards-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Reduced motion preference */
+        @media (prefers-reduced-motion: reduce) {
+
+            .pricing-card,
+            .pricing-card__button {
+                transition: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="cards-container" id="app">
+        <!-- Cards will be injected here by JavaScript -->
+    </div>
+
+    <script>
+        /**
+         * Card Component Factory
+         * Creates a pricing card with proper semantics and accessibility
+         */
+        class PricingCard {
+            /**
+             * Create a new pricing card
+             * @param {string} title - Card title
+             * @param {number|string} price - Monthly price
+             * @param {string[]} features - Array of feature descriptions
+             * @returns {HTMLElement} The complete card element
+             */
+            static create(title, price, features) {
+                // Validate inputs
+                if (!title || typeof title !== 'string') {
+                    throw new Error('Title must be a non-empty string');
+                }
+                if (!price || (typeof price !== 'number' && typeof price !== 'string')) {
+                    throw new Error('Price must be a number or string');
+                }
+                if (!Array.isArray(features) || features.length === 0) {
+                    throw new Error('Features must be a non-empty array');
+                }
+
+                // Create main card container with ARIA role
+                const card = document.createElement('article');
+                card.className = 'pricing-card';
+                card.setAttribute('aria-labelledby', `title-${Date.now()}-${Math.random()}`);
+
+                // Create and add title
+                const titleElement = document.createElement('h3');
+                titleElement.className = 'pricing-card__title';
+                titleElement.id = card.getAttribute('aria-labelledby');
+                titleElement.textContent = title;
+                card.appendChild(titleElement);
+
+                // Create and add price
+                const priceWrapper = document.createElement('div');
+                priceWrapper.className = 'pricing-card__price';
+
+                const priceValue = document.createElement('span');
+                priceValue.innerHTML = `$${price}`;
+                priceWrapper.appendChild(priceValue);
+
+                const pricePeriod = document.createElement('small');
+                pricePeriod.textContent = '/month';
+                priceWrapper.appendChild(pricePeriod);
+
+                card.appendChild(priceWrapper);
+
+                // Create and add features list
+                const featuresList = document.createElement('ul');
+                featuresList.className = 'pricing-card__features';
+                featuresList.setAttribute('aria-label', 'Plan features');
+
+                features.forEach(feature => {
+                    if (feature && typeof feature === 'string') {
+                        const featureItem = document.createElement('li');
+                        featureItem.className = 'pricing-card__feature';
+                        featureItem.textContent = feature;
+                        featuresList.appendChild(featureItem);
+                    }
+                });
+
+                card.appendChild(featuresList);
+
+                // Create and add CTA button
+                const button = document.createElement('button');
+                button.className = 'pricing-card__button';
+                button.type = 'button';
+                button.textContent = 'Start Trial';
+                button.setAttribute('aria-label', `Start trial for ${title} plan`);
+
+                // Add click handler with event delegation pattern
+                button.addEventListener('click', (event) => {
+                    event.preventDefault();
+                    this.handleButtonClick(title, price);
+                });
+
+                card.appendChild(button);
+
+                return card;
+            }
+
+            /**
+             * Handle button click events
+             * @param {string} planName - Name of the plan
+             * @param {number|string} price - Plan price
+             */
+            static handleButtonClick(planName, price) {
+                console.log(`Trial started for ${planName} plan ($${price}/month)`);
+                // In production, this would trigger analytics, modal, or navigation
+                alert(`✨ Thanks for your interest in the ${planName} plan!\nYour free trial has been activated.`);
+            }
+
+            /**
+             * Render multiple cards to a container
+             * @param {string} containerId - ID of container element
+             * @param {Array} plans - Array of plan objects
+             */
+            static renderToContainer(containerId, plans) {
+                const container = document.getElementById(containerId);
+
+                if (!container) {
+                    console.error(`Container with id "${containerId}" not found`);
+                    return;
+                }
+
+                // Clear container
+                container.innerHTML = '';
+
+                // Create and append cards
+                plans.forEach(plan => {
+                    try {
+                        const card = this.create(plan.title, plan.price, plan.features);
+                        container.appendChild(card);
+                    } catch (error) {
+                        console.error('Error creating card:', error.message);
+                    }
+                });
+            }
+        }
+
+        // Example usage - Create multiple pricing cards
+        const pricingPlans = [
+            {
+                title: 'Basic Plan',
+                price: 9.99,
+                features: ['1 GB Storage', 'Basic Support', 'All Core Features']
+            },
+            {
+                title: 'Pro Plan',
+                price: 19.99,
+                features: ['10 GB Storage', 'Priority Support', 'All Core Features', 'Advanced Analytics']
+            },
+            {
+                title: 'Enterprise Plan',
+                price: 49.99,
+                features: ['Unlimited Storage', '24/7 Phone Support', 'All Core Features', 'Advanced Analytics', 'Custom Integrations']
+            }
+        ];
+
+        // Initialize cards when DOM is fully loaded
+        document.addEventListener('DOMContentLoaded', () => {
+            PricingCard.renderToContainer('app', pricingPlans);
+        });
+
+        // For demo purposes, also log the component API
+        console.log('PricingCard Component API:', {
+            create: PricingCard.create,
+            renderToContainer: PricingCard.renderToContainer
+        });
+    </script>
+</body>
+
+</html>

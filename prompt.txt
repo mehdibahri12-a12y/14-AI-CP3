@@ -1,0 +1,13 @@
+I have the following HTML/CSS snippet for a pricing card.
+
+Identify all syntax, layout, and semantic issues and explain each bug briefly.
+
+Fix the issues while keeping the original structure and styling intent.
+
+Refactor it into a reusable component called Card(title, price, features) using vanilla JavaScript (no frameworks).
+
+Keep styling clean and scalable.
+
+Improve semantic HTML and accessibility where appropriate.
+
+Return clean, production-ready code and separate HTML, CSS, and JS sections clearly.
